@@ -653,6 +653,36 @@ html[data-tema="chiaro"] .gate input{ background:rgba(255,255,255,.7); }
 .tip{ background:#F0EEF6; color:#160C2C; }
 ::selection{ background:rgba(194,172,242,.3); }
 @media (prefers-reduced-transparency: reduce){ .kpi, .panel, .regime{ background:#0E0D12; -webkit-backdrop-filter:none; backdrop-filter:none; } html[data-tema="chiaro"] .kpi, html[data-tema="chiaro"] .panel, html[data-tema="chiaro"] .regime{ background:#FFFFFF; } }
+
+/* ===== Forma particolare di AltSonar (30/11/2026, approvata da Luigi): il sonar =====
+   ogni altcoin è un puntino: distanza dal centro = parte dell'offerta in perdita; dentro il cerchio di parità (50%) = in guadagno;
+   arco di gel viola = quota delle altcoin in guadagno; fascio di luce che gira (fermo con "riduci movimento") */
+.sonar{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:12px}
+.sonar-disco{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto}
+.sonar-disco svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sonar-disco svg text{font-family:"Outfit",system-ui,sans-serif}
+.sonar-fascio{position:absolute;inset:8.8%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(174,149,236,.26) 357deg,rgba(255,255,255,.45) 360deg);animation:sonarGiro 6s linear infinite}
+html[data-tema="chiaro"] .sonar-fascio{mix-blend-mode:multiply;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(110,79,192,.16) 357deg,rgba(110,79,192,.32) 360deg)}
+@keyframes sonarGiro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sonar-fascio{animation:none;opacity:.6}}
+.sonar-lente{position:absolute;left:50%;top:50%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(10,9,14,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line2),0 10px 30px -12px rgba(0,0,0,.8)}
+html[data-tema="chiaro"] .sonar-lente{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px var(--line2),0 10px 30px -14px rgba(30,20,50,.3)}
+.sonar-lente .v{font-size:clamp(1.5rem,6vw,2rem);font-weight:200;line-height:1;color:var(--text)}
+.sonar-lente span:last-child{font-size:.72rem;color:var(--muted);margin-top:2px}
+.sonar-testo h2{font-weight:300;font-size:clamp(1.4rem,3vw,1.9rem);margin:6px 0 8px}
+.sonar-testo p{color:var(--muted);margin:0;max-width:56ch;line-height:1.55}
+.sonar-testo p b{font-weight:400;color:var(--text)}
+.sonar-leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:.85rem;color:var(--muted)}
+.sonar-leg span{display:flex;align-items:center;gap:7px}
+.sonar-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sonar-leg i.in{background:#D6C6FA;box-shadow:0 0 0 3px rgba(174,149,236,.25)}
+.sonar-leg i.out{width:6px;height:6px;background:var(--faint);opacity:.7}
+html[data-tema="chiaro"] .sonar-leg i.in{background:#7B5BD0}
+.sonar-mov{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.sonar-nomi{margin-top:6px;font-size:.95rem;line-height:1.5;color:var(--text)}
+@media (max-width:760px){.sonar{grid-template-columns:1fr;gap:16px}}
 </style>
 </head>
 <body>
@@ -715,6 +745,24 @@ html[data-tema="chiaro"] .gate input{ background:rgba(255,255,255,.7); }
 </div>
 <div class="progress"><i id="prog"></i></div>
 <div class="err-box" id="errBox" hidden></div>
+
+<section class="panel sonar" id="sonar" aria-label="Sonar delle altcoin">
+  <div class="sonar-disco">
+    <svg id="sonarSvg" viewBox="0 0 340 340" role="img" aria-label="Sonar delle altcoin"></svg>
+    <div class="sonar-fascio" aria-hidden="true"></div>
+    <div class="sonar-lente"><span class="v num" id="sonarPct">—</span><span>in guadagno</span></div>
+  </div>
+  <div class="sonar-testo">
+    <div class="label">Sonar delle altcoin</div>
+    <h2 id="sonarTit">—</h2>
+    <p>Ogni puntino è un'altcoin. Più è vicina al centro, più della sua offerta è in profitto. <b>Dentro il cerchio tratteggiato</b> ha più di metà dell'offerta in profitto: è in guadagno. L'arco viola intorno al disco mostra quante sono dentro.</p>
+    <div class="sonar-leg"><span><i class="in"></i>In guadagno</span><span><i class="out"></i>In perdita</span></div>
+    <div class="sonar-mov">
+      <div><div class="label">Entrate nel cerchio in 7 giorni</div><div class="sonar-nomi" id="sonarIn">—</div></div>
+      <div><div class="label">Uscite dal cerchio in 7 giorni</div><div class="sonar-nomi" id="sonarOut">—</div></div>
+    </div>
+  </div>
+</section>
 
 <section class="kpis" aria-label="Indicatori principali">
   <div class="kpi"><span class="label">Mediana alt in profitto</span><span class="v num" id="kMed" style="color:var(--alt)">—</span><span class="s" id="kMedS">—</span></div>
@@ -1135,6 +1183,53 @@ function delta(now, then){
   return `<span class="${c}">${d >= 0 ? "▲" : "▼"} ${dc(Math.abs(d))}</span> in 30g`;
 }
 
+
+/* ---------- sonar delle altcoin (30/11/2026) ---------- */
+function drawSonar(){
+  const svg = $("sonarSvg"); if (!svg || !D || !D.rows) return;
+  const chiaro = document.documentElement.dataset.tema === "chiaro";
+  const cx = 170, cy = 170, R = 150, Rd = R - 12, R0 = 52, dist = p => R0 + (100 - p) / 100 * (Rd - 6 - R0), par = dist(50);
+  const fx = n => n.toFixed(1);
+  const pt = (f, r) => { const a = -Math.PI / 2 + 2 * Math.PI * f; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const coin = D.rows.map(r => { const [p, i] = lastVal(r.vals); return {sym: r.sym, rank: r.rank, p, p7: i >= 7 ? r.vals[i - 7] : null}; }).filter(c => c.p != null);
+  const dentro = coin.filter(c => c.p > 50), quota = coin.length ? dentro.length / coin.length : 0;
+  const ink = chiaro ? "22,18,31" : "240,238,246", acc = chiaro ? "110,79,192" : "174,149,236";
+  let h = `<defs><linearGradient id="sonarGel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6C6FA"/><stop offset=".55" stop-color="#AE95EC"/><stop offset="1" stop-color="#8E78D6"/></linearGradient>
+    <radialGradient id="sonarFondo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(${acc},.14)"/><stop offset=".75" stop-color="rgba(${ink},.02)"/><stop offset="1" stop-color="rgba(${ink},.05)"/></radialGradient></defs>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${Rd}" fill="url(#sonarFondo)" stroke="rgba(${ink},.14)"/>`;
+  [.25, .75].forEach(k => h += `<circle cx="${cx}" cy="${cy}" r="${fx(Rd * k)}" fill="none" stroke="rgba(${ink},.07)"/>`);
+  h += `<line x1="${cx - Rd}" y1="${cy}" x2="${cx + Rd}" y2="${cy}" stroke="rgba(${ink},.05)"/><line x1="${cx}" y1="${cy - Rd}" x2="${cx}" y2="${cy + Rd}" stroke="rgba(${ink},.05)"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${fx(par)}" fill="none" stroke="rgba(${acc},.8)" stroke-width="1.3" stroke-dasharray="3 5"/>`;
+  h += `<text x="${cx}" y="${fx(cy + par + 14)}" text-anchor="middle" font-size="10" fill="rgba(${acc},.95)">parità</text>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(${ink},.07)" stroke-width="8"/>`;
+  const [ax, ay] = pt(0, R);
+  h += `<path id="sonarArco" d="M${fx(ax)} ${fx(ay)} A${R} ${R} 0 0 1 ${fx(ax)} ${cy + R} A${R} ${R} 0 0 1 ${fx(ax)} ${fx(ay)}" fill="none" stroke="url(#sonarGel)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>`;
+  h += `<g id="sonarFine"><circle r="6" fill="${chiaro ? "#F4F3F7" : "#040506"}" stroke="#D6C6FA" stroke-width="2"/></g>`;
+  /* angolo fisso per moneta (dal simbolo), così ogni puntino resta al suo posto tra un aggiornamento e l'altro */
+  const angolo = sym => { let x = 0; for (const ch of sym) x = (x * 31 + ch.charCodeAt(0)) % 9973; return x / 9973; };
+  const etichette = new Set(coin.slice().sort((a, b) => a.rank - b.rank).slice(0, 8).map(c => c.sym));
+  let punti = "", nomi = "";
+  coin.forEach(c => {
+    const d = dist(c.p), [x, y] = pt(angolo(c.sym), d), su = c.p > 50;
+    punti += su ? `<circle cx="${fx(x)}" cy="${fx(y)}" r="7" fill="rgba(${acc},.2)"/><circle cx="${fx(x)}" cy="${fx(y)}" r="3.2" fill="${chiaro ? "#7B5BD0" : "#D6C6FA"}"><title>${c.sym}: ${dc(c.p)}% in profitto</title></circle>`
+                : `<circle cx="${fx(x)}" cy="${fx(y)}" r="2.6" fill="rgba(${ink},.3)"><title>${c.sym}: ${dc(c.p)}% in profitto</title></circle>`;
+    if (etichette.has(c.sym)) nomi += `<text x="${fx(x + 7)}" y="${fx(y - 6)}" font-size="10.5" fill="rgba(${ink},${su ? .85 : .5})">${c.sym}</text>`;
+  });
+  h += punti + nomi;
+  svg.innerHTML = h;
+  svg.setAttribute("aria-label", `Sonar: ${dentro.length} altcoin su ${coin.length} con più di metà dell'offerta in profitto (${Math.round(quota * 100)}%)`);
+  $("sonarTit").textContent = `${dentro.length} su ${coin.length} sono in guadagno`;
+  const entrate = coin.filter(c => c.p > 50 && c.p7 != null && c.p7 <= 50).map(c => c.sym);
+  const uscite = coin.filter(c => c.p <= 50 && c.p7 != null && c.p7 > 50).map(c => c.sym);
+  const elenco = a => a.length ? a.slice(0, 12).join(", ") + (a.length > 12 ? ` e altre ${a.length - 12}` : "") : "Nessuna";
+  $("sonarIn").textContent = elenco(entrate); $("sonarOut").textContent = elenco(uscite);
+  const arco = $("sonarArco"), fine = $("sonarFine"), pct = $("sonarPct");
+  const vai = t => { const f = quota * t; arco.setAttribute("stroke-dasharray", `${(f * 100).toFixed(2)} 100`);
+    const [ex, ey] = pt(f, R); fine.setAttribute("transform", `translate(${fx(ex)} ${fx(ey)})`); pct.textContent = Math.round(quota * 100 * t) + "%"; };
+  if (FERMO_SONAR) { vai(1); return; }
+  const t0 = performance.now(); (function giro(now){ const t = Math.min(1, (now - t0) / 1300); vai(1 - Math.pow(1 - t, 3)); if (t < 1) requestAnimationFrame(giro); })(t0);
+}
+const FERMO_SONAR = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 let entrato = false;
 function render(){
   if (!D) return;
@@ -1155,6 +1250,7 @@ function render(){
 
   $("foot").textContent = `${D.rows.length} altcoin analizzate, finestra ${D.win} giorni, ultimo aggiornamento ${new Date(D.at).toLocaleString("it-IT")}. Dati di mercato pubblici. Non è un consiglio d'investimento.`;
 
+  drawSonar();
   renderOthers(m);
   drawChart(); drawHeat(); drawTable(); tickStatus();
   if (A) disegnaAmpiezza();
